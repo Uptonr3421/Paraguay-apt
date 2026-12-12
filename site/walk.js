@@ -90,29 +90,107 @@ building(x,z,W-1.4,16,home?5:pick([1,2,2,3,4,6]),home)}
 for(let s of [l+7,R-7])for(let z=t+24;z<b-19;z+=15)building(s,z,14,14,Math.abs(s-17)<1&&z<0?2:pick([1,2,3,4]))
 }
 sign(8.42,3,-15,'DON JULIO B',-Math.PI/2,6)
-sign(8.45,3,-57,'OVEJA NEGRA',-Math.PI/2,7)
-sign(-69,3,-8.35,'Biggie Express',0,7,'#8bffcb')
-sign(169.5,3,17,'+ Farmacenter',Math.PI/2,8,'#91eeff')
-for(let [x,z] of [[8,-15],[8,-57],[-69,-8],[169,17]]){
-let light=new T.PointLight(0xffae62,38,11);light.position.set(x,2.8,z);scene.add(light);halo(x,2.8,z,3)}
-function store(x,z,angle,width,accent,cafe=false){
-function box(a,y,b,w,h,d,color,m=mat){part(x+a*Math.cos(angle)+b*Math.sin(angle),y,z-a*Math.sin(angle)+b*Math.cos(angle),w,h,d,color,m,cube,angle)}
-box(0,1.45,0,width,2.65,.2,0x202130)
-for(let i=0;i<width-1;i++){
-let u=i-width/2+1
-box(u,1.44,.12,.96,2.3,.15,cafe?0x996748:0xa0acb2,lit)
-for(let j=0;j<3;j++){
-box(u,.65+j*.47,.23,1,.06,.1,0x332733)
-for(let k=0;k<5;k++)box(u-.4+k*.2,.8+j*.47,.215,.16,.12+rand()*.22,.06,pick(cafe?[0xe5ac5c,0xab6331,0xd79657]:[0xffb64a,0x244565,0xfff6d4,0x8d3535,0x3b7676]),lit)}
-box(u-.48,1.45,.27,.06,2.45,.08,0x1a1f27)}
-box(0,2.52,.45,width,.12,1.35,0x252532);box(0,2.43,.9,width,.04,.1,accent,lit)
-box(0,1.33,.36,1.45,2.2,.1,0x1c2932);box(0,1.35,.43,1.27,2,.1,0x574638)
-if(cafe)for(let side of [-1,1]){box(side*2,.9,.9,1,.08,.7,0xa67b52);box(side*2,.54,.9,.12,.72,.12,0x323445);for(let dir of [-1,1]){box(side*2+dir*.73,.58,.93,.43,.08,.43,0xb27c4d);box(side*2+dir*.73,.36,.93,.13,.39,.13,0x372829)}}
+for(const [x,z,color] of [[8,-15,0xffae62],[7.65,-57,0xffb466],[-69,-7.6,0xfff3ce],[170.35,17,0xbdeaff]]){
+ const light=new T.PointLight(color,24,10)
+ light.position.set(x,2.48,z)
+ scene.add(light)
 }
-store(8.9,-57,-Math.PI/2,8,0xffb867,true);store(-69,-8.85,0,9,0x75ffb6);store(169.1,17,Math.PI/2,9,0x55deff)
+halo(8,2.8,-15,3)
+const shopGlass=new T.MeshBasicMaterial({color:0x9adfff,transparent:true,opacity:.12,depthWrite:false})
+function storefront(x,z,angle,width,name,kind,accent,background){
+ const cafe=kind==='bakery', pharmacy=kind==='pharmacy'
+ const frame=cafe?0x43271e:0x172938, white=0xfff6e0
+ const sin=Math.sin(angle),cos=Math.cos(angle)
+ // Local depth increases towards the street. Keep the interior clear of apartment walls.
+ function box(u,y,f,w,h,d,color,m=mat,g=cube){
+  part(x+u*cos+f*sin,y,z-u*sin+f*cos,w,h,d,color,m,g,angle)
+ }
+ function label(u,y,f,w,h,title,subtitle){
+  const t=texture(1024,192,c=>{
+   c.fillStyle=background
+   c.fillRect(0,0,1024,192)
+   c.fillStyle='#fff8ea'
+   c.textAlign='center'
+   c.font=cafe?'italic bold 110px Georgia':'bold 108px sans-serif'
+   c.fillText(title,512,114,950)
+   c.font='bold 36px sans-serif'
+   c.fillText(subtitle,512,165,950)
+  })
+  box(u,y,f,w,h,.04,white,new T.MeshBasicMaterial({map:t}))
+ }
+ const edge=width/2
+ box(0,.19,-.1,width,.06,1.4,0x857972)
+ box(0,1.56,-.77,width,2.7,.08,cafe?0x975734:pharmacy?0x91baba:0x71868b,lit)
+ box(0,2.71,0,width+.14,.14,1.94,frame)
+ box(0,3.17,.49,width,.82,.24,frame)
+ label(0,3.17,.64,4.6,.81,name,cafe?'C A F É   •   P A N A D E R Í A':pharmacy?'FARMACIA   /   24 H':'MERCADO   •   BEBIDAS')
+ box(0,2.69,.98,width+.15,.095,.06,accent,lit)
+ for(const side of [-1,1]){
+  box(side*(edge-.1),1.46,-.08,.2,2.5,1.45,frame)
+  box(side*(edge-.62),3.17,.64,1,.06,.04,accent,lit)
+  // Glazed display bays flank a recessed pair of doors.
+  const bay=(edge-1)/2
+  for(let i=0;i<2;i++){
+   box(side*(.85+bay*i),1.43,.58,.075,2.42,.09,frame)
+   box(side*(.85+bay*(i+.5)),1.48,.56,bay-.06,2.29,.015,white,shopGlass)
+  }
+  box(side*.42,1.41,.36,.8,2.32,.02,white,shopGlass)
+  box(side*.42,2.44,.38,.84,.07,.08,frame)
+  box(side*.42,.29,.38,.84,.12,.08,frame)
+  box(side*.025,1.37,.38,.04,2.16,.05,frame)
+  box(side*.14,1.28,.44,.033,.52,.055,white,lit)
+  box(side*.43,1.59,.39,.77,.042,.022,accent,lit)
+  box(side*(edge+.8)/2,.31,.57,edge-.8,.19,.11,frame)
+ }
+ if(cafe){
+  label(1.95,1.87,-.69,1.88,.53,'Café de la casa','ESPRESSO   /   CORTADO')
+  box(2.31,.72,-.16,2.55,1,.76,0x76402a)
+  box(2.31,1.25,-.16,2.62,.07,.82,0xf7c28a,lit)
+  box(2.84,1.51,-.24,.69,.46,.45,0x30292b)
+  for(let i=0;i<3;i++){
+   const u=-3.25+i*.93
+   box(u,2.39,0,.025,.5,.025,frame)
+   box(u,2.12,0,.19,.13,.19,0xffc479,lit,sphere)
+   box(-2.38,.68+i*.36,-.08,2.75,.045,.75,0xffce8b,lit)
+   for(let k=0;k<7;k++)box(-3.53+k*.38,.8+i*.36,.04,.17,.095,.13,i===1?0xac5429:0xe49b46,lit,sphere)
+  }
+  for(const u of [-2.5,2.5]){
+   box(u,.91,1.03,.78,.07,.61,0xba7744)
+   box(u,.56,1.03,.09,.68,.09,frame)
+   for(const offset of [-.62,.62]){
+    box(u+offset,.63,1.03,.39,.08,.4,0xb06c39)
+    box(u+offset,.4,1.03,.09,.42,.09,frame)
+   }
+  }
+ }else{
+  if(pharmacy){
+   for(const [w,h] of [[.73,.23],[.23,.73]])box(-3,3.17,.69,w,h,.07,accent,lit)
+   box(2.6,.76,.05,3,1.08,.5,0xe6f4f2)
+   box(2.6,1.24,.32,3,.09,.05,accent,lit)
+   box(1.75,1.5,.04,.51,.36,.09,frame)
+  }
+  const colors=pharmacy?[0xedffff,0x30bbae,0xfdfbfa,0x71abd1]:[0xe55035,0xffbf39,0x39975e,0x467acd,0xf5e0ba]
+  for(const u of [-3.47,-1.79,1.79,3.47]){
+   box(u,2.41,-.23,1.59,.06,.65,white,lit)
+   box(u-.81,1.39,-.31,.055,2.15,.7,frame)
+   for(let row=0;row<5;row++){
+    const y=.45+row*.39
+    box(u,y,-.29,1.6,.055,.65,white,lit)
+    for(let i=0;i<8;i++){
+     const a=u-.69+i*.195,color=colors[(row+Math.floor(i/2))%colors.length]
+     box(a,y+.16,-.12,.16,.25,.17,color,lit)
+     if(!pharmacy)box(a,y+.31,-.12,.076,.07,.08,color,lit)
+    }
+   }
+  }
+ }
+}
+storefront(8.9,-57,-Math.PI/2,8,'Oveja Negra','bakery',0xffb867,'#593121')
+storefront(-69,-8.85,0,9,'Biggie Express','market',0x94ef61,'#15532b')
+storefront(169.1,17,Math.PI/2,9,'Farmacenter','pharmacy',0x55deff,'#005485')
 for(let i=0;i<25;i++){
 let x=7.9,z=-53-i*.34
-part(x,2.84+.12*Math.cos(i*.55),z,.055,.08,.055,0xffda93,lit,sphere);halo(x,2.84+.12*Math.cos(i*.55),z,.47)}
+part(x,2.45+.12*Math.cos(i*.55),z,.055,.08,.055,0xffda93,lit,sphere);halo(x,2.45+.12*Math.cos(i*.55),z,.47)}
 for(let z of [-12,-18,-23]){
 part(8.38,.48,z,.68,.67,1.5,0x383a48)
 for(let k=0;k<7;k++)part(8.37,.97+rand()*.36,z+rand()*1.1-.55,.37,.47,.36,0x366446,mat,sphere)}
@@ -120,7 +198,7 @@ for(let k=0;k<7;k++)part(8.37,.97+rand()*.36,z+rand()*1.1-.55,.37,.47,.36,0x3664
 const starMat=new T.MeshBasicMaterial({fog:false});for(let k=0;k<850;k++)part(rand()*500-250,65+rand()*100,rand()*500-250,.18,.18,.18,0xcddfff,starMat,sphere)
 flush()
 const moving=new T.InstancedMesh(cube,mat,2500),cars=new T.InstancedMesh(cube,lit,200);scene.add(moving,cars);moving.frustumCulled=cars.frustumCulled=false
-const animateCrowd=crowd(scene)
+const animateCrowd=crowd(scene,cam)
 let count,ic;const tint=new T.Color()
 function dynamic(x,y,z,w,h,d,c,a=0,axis=false,glow=false){
 let m=glow?cars:moving,i=glow?ic++:count++;dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(a,axis?Math.PI/2:0,0,'YXZ');dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);m.setColorAt(i,tint.set(c))}
@@ -161,7 +239,7 @@ if(route.length){
 let [x,z]=route[0],dx=x-X,dz=z-Z,len=Math.hypot(dx,dz),a=Math.atan2(-dx,-dz)-yaw
 yaw+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,dt*6)
 let d=Math.min(dt*(goal===3?5:3.2),len);X+=dx*d/len;Z+=dz*d/len;walk+=dt*8
-if(len<.4){route.shift();if(!route.length){yaw=[0,-.42,1.15,2.72][goal];pitch=.115;msg.textContent=['Home','Oveja Negra','Biggie Express','Farmacenter'][goal]+' · Drag to explore'}}}
+if(len<.4){route.shift();if(!route.length){yaw=[0,-.42,1.15,2.72][goal];pitch=.045;msg.textContent=['Home','Oveja Negra','Biggie Express','Farmacenter'][goal]+' · Drag to explore'}}}
 else{
 let v=+!!(keys.w||keys.arrowup)-!!(keys.s||keys.arrowdown),u=+!!keys.d-!!keys.a
 yaw+=dt*1.65*(+!!(keys.left||keys.arrowleft)-!!(keys.right||keys.arrowright))
