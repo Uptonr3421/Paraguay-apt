@@ -1,0 +1,28 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Don Julio B · Asunción on foot</title>
+<link rel=stylesheet href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#183e35;background:#faf8f1;font:15px/1.5 system-ui;display:grid;grid-template-columns:390px 1fr}aside{padding:30px;height:100dvh;overflow:auto}h1,h2{font:normal 42px Georgia;margin:10px 0}h2{font-size:25px}small{letter-spacing:2px;font-weight:bold;color:#996040}a{color:#226253}main{height:100dvh;position:relative}#map{position:absolute;inset:0}button{font:inherit;cursor:pointer;background:#183e35;color:white;border:none;border-radius:24px;padding:10px 16px}nav{position:absolute;top:16px;left:16px}article{border-top:1px solid #d6d6c6;padding:12px 0}article button{padding:0;background:none;color:#183e35;font-weight:700}article a{float:right;font-size:13px}p{font-size:14px}img{width:100%;height:185px;object-fit:cover;border-radius:10px}.pin{background:#183e35;color:white;padding:5px 10px;box-shadow:0 2px 8px #0003;font-weight:bold;font-size:12px}.home{background:#a64c26} @media(max-width:760px){body{display:flex;flex-direction:column}main{order:-1;height:46dvh}aside{height:auto;padding:20px}}
+</style>
+<aside><a href="./">← Return to night walk</a><br><small>ASUNCIÓN &nbsp; / &nbsp; LAS CARMELITAS</small><h1>Don Julio B</h1>
+<a href="https://www.infocasas.com.py/alquilo-dpto-amoblado-de-2-dorm-edif-don-julio-b/193701645"><img alt="View the InfoCasas apartment photos" src="https://cdn2.infocasas.com.uy/repo/img/5c2ec236fca79411e6c905dc30b1bcb017d7a436.jpeg">Listing and photos ↗</a>
+<h2>US$1,000 / month</h2>Furnished · 2 bedrooms · 2 baths · 71 m²
+<p>The description includes VAT and fees. The header adds $65, so confirm the total. Elevator, air conditioning and a second entrance need verification.</p>
+<h2>Daily errands</h2><div id=places></div>
+<p>Distances are OSRM walking estimates (OpenStreetMap) from the <a href="https://exa.ai/library/place/mnm0b4yw5wk">building location</a>. The rental pin differs. Use each walking link to check crossings and current directions.</p>
+<p>Nearby sources · <a href="https://bocadium.com/paraguay/asuncion/oveja-negra-santa-ana">Café</a> · <a href="https://biggie.com.py/sucursales">Groceries</a> · <a href="https://www.openstreetmap.org/#map=18/-25.28006/-57.57093">Pharmacy</a></p>
+</aside>
+<main><div id=map></div><nav><button onclick="resetView(0)">Street map</button> <button onclick="resetView(54)">3D view</button></nav></main>
+<script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
+<script>
+const home=[-57.572382,-25.279576],center=[-57.57205,-25.2796];
+const rows=[['Oveja Negra',-57.572229,-25.279099,'~57 m · Café and bakery. Budget rating. Check lunch stock and prices. Closed Sundays.'],['Biggie Express',-57.57309,-25.27945,'~74 m · Convenience groceries at Pastor Filártiga.'],['Farmacenter',-57.57093,-25.28006,'~206 m · Pharmacy by Av. San Martín.']];
+let map;
+for(const [name,x,y,info] of rows){
+let el=document.createElement('article');el.innerHTML='<a href="https://www.google.com/maps/dir/?api=1&origin=-25.279576,-57.572382&destination='+y+','+x+'&travelmode=walking">Walk ↗</a><button>'+name+'</button><br>'+info;el.querySelector('button').onclick=()=>map.flyTo({center:[x,y],zoom:18});document.querySelector('#places').append(el)}
+function resetView(pitch){map.flyTo({center,zoom:innerWidth<760?16.9:17.7,pitch,bearing:0})}
+map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center,zoom:innerWidth<760?16.9:17.7,pitch:35});
+map.addControl(new maplibregl.NavigationControl());
+for(const [name,x,y] of [['Don Julio B',...home],...rows]){
+let el=document.createElement('button');el.className='pin'+(x===home[0]?' home':'');el.textContent=name;el.onclick=()=>map.flyTo({center:[x,y],zoom:18});new maplibregl.Marker({element:el}).setLngLat([x,y]).addTo(map)}
+</script></html>
