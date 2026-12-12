@@ -198,7 +198,7 @@ for(let k=0;k<7;k++)part(8.37,.97+rand()*.36,z+rand()*1.1-.55,.37,.47,.36,0x3664
 const starMat=new T.MeshBasicMaterial({fog:false});for(let k=0;k<850;k++)part(rand()*500-250,65+rand()*100,rand()*500-250,.18,.18,.18,0xcddfff,starMat,sphere)
 flush()
 const moving=new T.InstancedMesh(cube,mat,2500),cars=new T.InstancedMesh(cube,lit,200);scene.add(moving,cars);moving.frustumCulled=cars.frustumCulled=false
-const animateCrowd=crowd(scene)
+const animateCrowd=crowd(scene,cam)
 let count,ic;const tint=new T.Color()
 function dynamic(x,y,z,w,h,d,c,a=0,axis=false,glow=false){
 let m=glow?cars:moving,i=glow?ic++:count++;dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(a,axis?Math.PI/2:0,0,'YXZ');dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);m.setColorAt(i,tint.set(c))}
